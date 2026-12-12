@@ -35,6 +35,8 @@ final class AN10_Coverage {
 		'cloudflare/cloudflare.php'                  => 'Cloudflare',
 		'swift-performance-lite/performance.php'     => 'Swift Performance',
 		'powered-cache/powered-cache.php'            => 'Powered Cache',
+		'nginx-helper/nginx-helper.php'              => 'Nginx Helper',
+		'varnish-http-purge/varnish-http-purge.php'  => 'Proxy Cache Purge',
 	);
 
 	/**
