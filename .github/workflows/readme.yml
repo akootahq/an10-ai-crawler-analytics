@@ -1,0 +1,43 @@
+name: Listing readme
+
+# Put readme.txt from main on WordPress.org, in trunk and the current stable
+# tag, without a release. For readme-only changes such as "Tested up to" after
+# a new WordPress version. Run by hand (workflow_dispatch): first with dry run
+# on, which shows the change, then with it off. The credentials live in the
+# wordpress-org environment, the same ones the release uses.
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Show the change without committing it
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readme
+  cancel-in-progress: false
+
+jobs:
+  readme:
+    name: Update the WordPress.org readme
+    runs-on: ubuntu-latest
+    environment: wordpress-org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq subversion
+      - name: Push readme.txt to WordPress.org
+        env:
+          SVN_USERNAME: ${{ vars.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          if [ "$DRY_RUN" = true ]; then
+            bash bin/deploy-readme.sh --dry-run
+          else
+            bash bin/deploy-readme.sh
+          fi
