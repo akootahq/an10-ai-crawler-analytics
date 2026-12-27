@@ -3,10 +3,10 @@
 # checks what the WordPress.org review checks:
 #   - activation prints nothing and logs no error, warning or notice;
 #   - the events table is created with the site's table prefix;
-#   - no request leaves the site while crawler verification is off, on
-#     activation or when every scheduled task runs;
-#   - once verification is on, every request goes to a URL listed under
-#     External services in readme.txt;
+#   - the plugin sends no request off the site while crawler verification
+#     is off, on activation or when every scheduled task runs;
+#   - once verification is on, every request it sends goes to a URL listed
+#     under External services in readme.txt;
 #   - turning verification off deletes the stored lists and the schedule.
 #
 #   bin/activation-test.sh build/an10-ai-crawler-analytics
@@ -48,13 +48,22 @@ wp core install --url=http://an10-test.local --title='Activation test' \
 	--admin_user=an10_test --admin_password="$(head -c 18 /dev/urandom | base64)" \
 	--admin_email=admin@an10-test.local --skip-email --quiet
 
-# Log every outgoing HTTP request WordPress makes.
+# Log every outgoing HTTP request the plugin's own code makes. Running every
+# due task also runs WordPress's own update checks, which call
+# api.wordpress.org whatever plugins are installed (first seen on WordPress
+# 7.2). A request counts when a file of the plugin is on the call stack.
 cat >"$site/wp-content/mu-plugins/log-http.php" <<'PHP'
 <?php
 add_filter(
 	'pre_http_request',
 	function ( $pre, $args, $url ) {
-		file_put_contents( WP_CONTENT_DIR . '/http-requests.log', $url . "\n", FILE_APPEND );
+		$dir = WP_PLUGIN_DIR . '/an10-ai-crawler-analytics/';
+		foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) {
+			if ( isset( $frame['file'] ) && str_starts_with( $frame['file'], $dir ) ) {
+				file_put_contents( WP_CONTENT_DIR . '/http-requests.log', $url . "\n", FILE_APPEND );
+				break;
+			}
+		}
 		return $pre;
 	},
 	10,
