@@ -104,6 +104,10 @@ and anything a reviewer would not see from the diff.
   screenshots in SVN `assets/` are not touched by a release.
 - If a release stops half way, run the Release workflow by hand from the
   Actions tab; it skips whatever is already done.
+- A readme-only change, such as `Tested up to` after a new WordPress version,
+  needs no release: merge it, then run the Listing readme workflow by hand,
+  first with dry run on to see the change. It puts readme.txt in SVN trunk and
+  the current stable tag, which the listing is built from.
 - WordPress.org holds every release for a security scan of about six hours
   before it reaches sites.
 
